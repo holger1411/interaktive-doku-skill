@@ -55,6 +55,10 @@ environment for the exact date and place, the protagonist's technical data with 
 value, and the primary geometry source for each modelled actor. **Find the geometry source
 before modelling** (plans, surveys, official drawings). Models built from memory or side
 photos were off by up to 9 m in the Scharnhorst example; only the shipyard plan fixed it.
+**Look for free archive images in the same phase** (`references/archive-images.md`): run
+`scripts/find-images.mjs` on the articles of the event, the actors, the people and the place,
+and add a table of usable pictures with archive number, licence and intended use. Real
+photographs of the ship, the people and the aftermath make the reconstruction believable.
 
 ### 2. Grill sessions → `docs/02-grill-sessions.md`
 At least three sessions in which you interrogate your own plan, playing both roles. Every
@@ -75,7 +79,7 @@ Short. Build order, assets to bake, shot list outline with chapters, and an expl
 ### 4. Build
 Read `references/architecture.md` and `references/film-and-narration.md`. Order that worked:
 data (tracks, events, actor data) with the history check → models → stage → event effects →
-free mode with timeline → film mode → narrator → info dialog → polish.
+free mode with timeline → film mode → narrator → archive plates → info dialog → polish.
 Shared small parts (crew figures, flags, markings, equipment) need a variant per side and date:
 in the Scharnhorst example the German crew first wore British helmets because one figure part
 served every ship.
@@ -138,6 +142,11 @@ or a near miss in the Scharnhorst example.
   later literature, disputed); each actor shows where its position comes from. An info dialog
   lists sources, what is documented, what is reconstructed, where sources conflict, and what
   was deliberately changed (e.g. brightened night scenes).
+- **Archive images only with a clean licence and a truthful caption.** Public domain or a
+  Creative Commons licence that allows the use, stored in the project with a credit entry;
+  every picture shows what, where and when, and its credit, while it is on screen. A picture
+  from another year says so. No colourising, no generated or altered "historical photographs",
+  no stand-ins. Details in `references/archive-images.md`.
 - **Deep links** such as `?film=14` (shot) and `?free&t=16:50` (moment), useful for sharing
   and indispensable for testing.
 - **Subtitles** always on screen with the narration.
@@ -183,7 +192,7 @@ src/gfx/         stage, actors, effects
 src/film/        shots.js, film.js, lexicon.json, durations.json (written by the voice bake)
 src/ui/          controls, timeline, info and help dialogs
 tools/           bake-* scripts, check-history script
-public/          baked assets: models, terrain, voice/
+public/          baked assets: models, terrain, voice/, archive/ (pictures and credits.json)
 ```
 
 ## Bundled scripts
@@ -199,9 +208,15 @@ Copy them into the project's `tools/` (they import `narration.mjs` from the same
 - `scripts/flicker-check.mjs --url <app>?fix [--shots a,b] [--map out/]` steps through the
   film frame by frame and reports brightness jumps and single-frame flashing pixels per shot;
   with `--map` it marks where they sit. Needs `playwright-core` and the test hooks.
+- `scripts/find-images.mjs --titles "Article|Article" [--wiki en] --out docs/images.json`
+  finds pictures on Wikimedia Commons through Wikipedia and Wikidata and sorts them by licence
+  (`free`, `credit`, `sharealike`, `no`) with warnings for weak licence claims;
+  `--get docs/images.json --pick "File:…|File:…" --dir public/archive` downloads the chosen ones
+  and writes `credits.json`; `--check public/archive` fails if a picture has no credit entry,
+  was deleted from Commons, or changed its licence. Needs Node 18 or later and network access.
 - `scripts/example/` has a two-shot narration and lexicon to try the scripts.
 
-Both scripts accept a JSON list of `{ id, say }` or a JS module exporting `SHOTS`.
+The two narration scripts accept a JSON list of `{ id, say }` or a JS module exporting `SHOTS`.
 
 ## Reference files
 
@@ -210,5 +225,6 @@ Both scripts accept a JSON list of `{ id, say }` or a JS module exporting `SHOTS
 | `references/research-and-sources.md` | Phase 1 and 2: source hierarchy, tables, digitising maps, grill questions |
 | `references/architecture.md` | Before writing code: time model, precision, views, assets, performance |
 | `references/film-and-narration.md` | Building film mode and narrator: shot format, timeline, resume, audio sync, Piper, lexicon |
+| `references/archive-images.md` | Phase 1 and 4: free photographs from archives, licence classes, truthful captions, plates in the film, release check |
 | `references/verification.md` | Phase 5 and 6: history check, browser tests, flicker check, sound check, measurements, report template |
 | `references/example-scharnhorst.md` | Any time: how a finished project maps onto this scheme, with numbers |

@@ -47,6 +47,9 @@ quietly; put it in the conflict table.
    320 vs 350 mm), say so and decide whether the film names both.
 8. **Geometry sources** per modelled actor, and what is still estimated.
 9. **Casualty and survivor numbers** with source, and which one you use.
+10. **Archive images**: the table of usable photographs with archive number, licence class and
+    intended use, and a line on what is not photographed. How to find and clear them is in
+    `references/archive-images.md`.
 
 ## 3. Geometry: primary sources before modelling
 

@@ -150,6 +150,8 @@ Write the final report in the user's language. Keep it short and concrete.
 - Flicker check: <shots flagged>, worst shot <id> with <n> outlier frames; flashes explained
   as <...>.
 - Sound: measured by spectrum, <centroid, shares>; not listened to.
+- Archive images: <n> pictures (<free/credit/share-alike>), `find-images.mjs --check` clean;
+  captions and credits seen on screen.
 - Production build tested: yes/no.
 
 ## Interpolated or estimated
@@ -160,9 +162,10 @@ Write the final report in the user's language. Keep it short and concrete.
 
 ## Not checked
 - <e.g. narration not listened to by a human, frame rate on a free GPU, mobile devices>
+- <Archive images: rights other than copyright (people shown, symbols) not cleared; which ones>
 
 ## Sources
-<main source and the most important others>
+<main source and the most important others; the credit list of the archive images>
 ```
 
 Never claim "verified" for something you only reasoned about. If a measurement was disturbed,

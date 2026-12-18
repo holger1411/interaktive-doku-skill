@@ -38,6 +38,9 @@ export const SHOTS = [
   main-battery salvo after 19:05" or "2.2 s before the next shell of actor X after 17:30", so a
   shot stays on its event when the firing plan changes.
 - `rate: 0` freezes the simulation (studio shots, explanations on the map).
+- A shot can carry an archive photograph: `plate: { img: 'survivors', from: 1.5, to: 9, fit: 'full' }`.
+  The picture, its caption and its credit come from `public/archive/credits.json`; position and
+  opacity are a function of the shot time. Rules and layout are in `references/archive-images.md`.
 - Map shots interpolate map camera parameters from `a` to `b` and may follow a list of actors.
 
 ## 2. Film structure and the protagonist introduction

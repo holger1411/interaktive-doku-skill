@@ -17,7 +17,8 @@ Seeschlacht vor dem Nordkap 1943) erst durch Fehler klar wurden.
 
 1. **Recherche** mit Hauptquelle, Quellentabelle und einer Tabelle, wo sich Quellen
    widersprechen und wie die Simulation entscheidet. Für die Modelle sucht Claude zuerst
-   Primärquellen wie Baupläne oder Vermessungen.
+   Primärquellen wie Baupläne oder Vermessungen. Dazu kommt die Suche nach frei nutzbaren
+   Archivfotos von Schiffen, Personen und Schauplätzen.
 2. **Grill-Sessions:** Claude befragt den eigenen Plan in mindestens drei Runden. Jede Antwort
    muss sich auf einen Fund oder einen Test stützen.
 3. **Plan** mit Bauschritten und dem, was bewusst fehlt.
@@ -34,6 +35,16 @@ Zur Prüfung gehört seit der zweiten Runde ein Flimmertest. Er geht den Film Bi
 und zählt Helligkeitssprünge und Bildpunkte, die nur ein Bild lang aufblitzen. Standbilder
 zeigen solche Fehler nicht; im Beispiel fielen sie erst beim Ansehen auf.
 
+Neu ist die Suche nach echten Fotos. Ein Skript geht von den Wikipedia-Artikeln zum Thema über
+Wikidata zu Wikimedia Commons, liest zu jeder Datei die Lizenz und sortiert: gemeinfrei, mit
+Namensnennung nutzbar, nur unter gleicher Lizenz nutzbar, nicht nutzbar. Es warnt bei
+schwachen Angaben, etwa wenn ein altes Foto als „eigenes Werk“ hochgeladen wurde. Die
+ausgewählten Bilder landen samt Bildnachweis im Projekt, und vor jeder Veröffentlichung prüft
+das Skript, ob die Dateien noch mit derselben Lizenz auf Commons stehen. Im Film gilt: Jedes
+Foto zeigt, was es ist, von wann es stammt und woher es kommt. Nichts wird koloriert,
+verändert oder künstlich erzeugt. Das ersetzt keine Rechtsberatung; Persönlichkeitsrechte und
+verbotene Symbole klärt das Skript nicht.
+
 Der Skill passt nicht nur für Seeschlachten. Jedes Thema wird auf vier Teile abgebildet:
 Schauplatz, Akteure, Zeitleiste und Hauptfigur. Das kann eine Expedition sein, ein Unglück,
 eine Belagerung, ein Flug oder der Bau eines Gebäudes. Wo Daten fehlen, wird interpoliert und
@@ -48,6 +59,8 @@ das in der Oberfläche gekennzeichnet.
 - Eine **Vorstellung der Hauptfigur** gleich am Anfang: Modell im Studio, technische Daten,
   Maßlinien, Schnittansicht.
 - Ein **freier Modus** mit Zeitraffer, Zeitleiste, mehreren Kameras und Lagekarte.
+- **Archivfotos**, wo es freie gibt: das echte Schiff neben dem Modell, Gesichter zu den Namen,
+  Bilder vom Danach. Immer mit Bildunterschrift und Nachweis.
 - Ein **Quellen-Dialog**: was belegt ist, was ergänzt ist, wo Quellen sich widersprechen.
 - Die Dokumente der Arbeit in `docs/`: Recherche, Grill-Sessions, Plan.
 
@@ -89,6 +102,7 @@ für Claude.
 | `scripts/bake-voice.mjs` | Erzeugt die Sprecherspur mit Piper, Satz für Satz, und schreibt die Cliplängen als JSON |
 | `scripts/check-phonemes.mjs` | Zeigt, was die Stimme tatsächlich spricht, und meldet Ausspracheprobleme |
 | `scripts/flicker-check.mjs` | Geht den Film Bild für Bild durch und meldet Flackern und aufblitzende Bildpunkte je Einstellung |
+| `scripts/find-images.mjs` | Sucht freie Archivbilder über Wikipedia, Wikidata und Wikimedia Commons, sortiert nach Lizenz, lädt die Auswahl mit Bildnachweis und prüft sie vor der Veröffentlichung |
 | `scripts/example/` | Kleines Beispiel zum Ausprobieren der Skripte |
 
 Die Skripte lassen sich auch ohne den Skill nutzen:
@@ -114,5 +128,6 @@ conflict tables, self-grilling sessions, plan, build, verification in a real bro
 report) and lessons from a finished project. Narration is generated locally with Piper TTS; the
 bundled scripts bake the voice sentence by sentence with a pronunciation lexicon, check the
 phonemes before baking and step through the film frame by frame to find flicker and flashing
-pixels. Install by cloning into `~/.claude/skills/interaktive-doku`. Requires
+pixels. A further script finds freely licensed archive photographs on Wikimedia Commons, sorts
+them by licence, downloads the chosen ones with their credits and re-checks them before release. Install by cloning into `~/.claude/skills/interaktive-doku`. Requires
 Node, ffmpeg, uv and Chrome. MIT licence.
