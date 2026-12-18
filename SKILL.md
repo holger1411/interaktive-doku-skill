@@ -87,6 +87,27 @@ Read `references/verification.md`. Run the app; do not stop at "it compiles".
 Use the report template in `references/verification.md`: verified / interpolated or estimated /
 not checked, each with numbers.
 
+### 7. Improvement round (when asked to improve a finished documentary) → `docs/04-…md`
+A finished documentary still has gaps its author no longer sees. The order that worked:
+
+1. Render a still of every shot and of the models and look at them yourself first. Write down
+   what is wrong before anyone else speaks.
+2. If the user names other models as reviewers, give each the same brief: the stills, the
+   narration text, the questions (content, graphics, model detail). Do not tell them what you
+   think; a reviewer who is shown your conclusion confirms it.
+3. Treat every reviewer finding as a lead. Check each factual claim against the sources before
+   it enters the plan. In the example one reviewer was certain the clock times were GMT and the
+   camouflage wrong; both claims were false, but the first one showed that the time zone was
+   never named on screen.
+4. Write a table (finding, who raised it, your check, consequence), then a plan in packages
+   (content, map, graphics, models) with a backlog of what is deliberately left out.
+5. Grill the plan (film length, what breaks, what must be re-baked, what may not be published
+   without asking), then build, then run phase 5 again.
+
+What reviewers found that the author had missed: the story started without saying why the
+protagonist set out, the decisive technology (radar) was shown but never explained, and the map
+had no scale and no distances.
+
 ## Requirements from day one
 
 These are cheap at the start and expensive to retrofit. Each one was either a user correction
@@ -98,9 +119,18 @@ or a near miss in the Scharnhorst example.
 - **Scrubbable film.** A timeline split into chapters; click or drag jumps anywhere; arrow keys
   jump ±5 s, with Shift one shot; Space pauses. The user's first complaint in the example was
   that the film could not be scrubbed or restarted.
-- **Take over the camera, then resume.** One key/button leaves the film into free mode at the
-  current moment, keeping the view on the current actor. "Back to film" resumes exactly where
-  the viewer left, not at the start.
+- **One explicit switch between film and free mode.** A two-state control ("Film | Explore")
+  that is visible in both modes, plus one key. While the film runs the camera is locked:
+  dragging, scrolling and movement keys must not leave the film. In the example any pointer or
+  wheel event on the canvas ended the film, so a stray trackpad scroll threw viewers into free
+  mode and they could not tell why. Leaving keeps the moment and the view on the current actor;
+  switching back resumes exactly where the viewer left, not at the start.
+- **Stable from frame to frame.** Nothing may flicker or sparkle. Light flicker (flares, fires)
+  runs on wall-clock time with a small amplitude; on simulation time it turns into a strobe as
+  soon as a shot runs in time-lapse. The choice of the shadow-casting light and of the few
+  lights a shader can take must not change from frame to frame. Everything that feeds an HDR
+  pipeline with bloom is clamped, because bloom turns one wrong pixel into a star. Run the
+  flicker check (`references/verification.md`) before calling the graphics done.
 - **Introduce the protagonist early.** Within the first minute: a studio view with the main
   actor isolated, technical data panel, dimension lines, labels on the decisive features, and a
   cutaway if the inside matters. The user asked for this after the first version.
@@ -127,6 +157,14 @@ real errors:
 - Write numbers as words in the spoken text and as digits in the subtitles.
 - Narrate sentence by sentence with a pause after each (the bake script does this).
 - Shot length follows the clip length, so bake the audio before final timing.
+- **Check stress as well as sounds.** The German voice stressed "Radar" on the first syllable.
+  Read the stress marks in the phoneme dump for every technical term and loan word.
+- After baking, run a speech recogniser (a small local Whisper model is enough) over the new
+  clips and compare with the script. It catches a word that comes out as a different word. It
+  also mishears proper names, so confirm every hit in the phoneme dump before changing anything.
+- Name the time zone of every clock time once on screen and in the info dialog.
+- Where sources disagree on a turning point, say who claims what and the strongest objection,
+  in one or two sentences, instead of silently picking a side.
 
 ## Tone
 
@@ -158,6 +196,9 @@ Copy them into the project's `tools/` (they import `narration.mjs` from the same
 - `scripts/bake-voice.mjs --script src/film/shots.js --model <voice.onnx> --lexicon src/film/lexicon.json --out public/voice --durations src/film/durations.json`
   writes one `.m4a` per shot and the durations JSON the film reads.
 - `scripts/phonemize.py` is called by the check script.
+- `scripts/flicker-check.mjs --url <app>?fix [--shots a,b] [--map out/]` steps through the
+  film frame by frame and reports brightness jumps and single-frame flashing pixels per shot;
+  with `--map` it marks where they sit. Needs `playwright-core` and the test hooks.
 - `scripts/example/` has a two-shot narration and lexicon to try the scripts.
 
 Both scripts accept a JSON list of `{ id, say }` or a JS module exporting `SHOTS`.
@@ -169,5 +210,5 @@ Both scripts accept a JSON list of `{ id, say }` or a JS module exporting `SHOTS
 | `references/research-and-sources.md` | Phase 1 and 2: source hierarchy, tables, digitising maps, grill questions |
 | `references/architecture.md` | Before writing code: time model, precision, views, assets, performance |
 | `references/film-and-narration.md` | Building film mode and narrator: shot format, timeline, resume, audio sync, Piper, lexicon |
-| `references/verification.md` | Phase 5 and 6: history check, browser tests, measurements, report template |
+| `references/verification.md` | Phase 5 and 6: history check, browser tests, flicker check, sound check, measurements, report template |
 | `references/example-scharnhorst.md` | Any time: how a finished project maps onto this scheme, with numbers |

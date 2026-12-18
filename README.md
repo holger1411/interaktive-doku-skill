@@ -26,6 +26,13 @@ Seeschlacht vor dem Nordkap 1943) erst durch Fehler klar wurden.
 5. **Prüfung** im echten Browser: Klicks und Tasten, ein kompletter Filmlauf mit Messung von
    Bildrate und Tonsynchronität, ein Prüfskript gegen die überlieferten Zahlen.
 6. **Bericht**, getrennt nach belegt, ergänzt oder geschätzt und nicht geprüft.
+7. **Verbesserungsrunde**, wenn eine fertige Doku besser werden soll: eigene Durchsicht aller
+   Einstellungen, auf Wunsch Gutachten anderer Modelle, jede ihrer Behauptungen nachgeprüft,
+   dann Plan, Grill-Runde und Umbau.
+
+Zur Prüfung gehört seit der zweiten Runde ein Flimmertest. Er geht den Film Bild für Bild durch
+und zählt Helligkeitssprünge und Bildpunkte, die nur ein Bild lang aufblitzen. Standbilder
+zeigen solche Fehler nicht; im Beispiel fielen sie erst beim Ansehen auf.
 
 Der Skill passt nicht nur für Seeschlachten. Jedes Thema wird auf vier Teile abgebildet:
 Schauplatz, Akteure, Zeitleiste und Hauptfigur. Das kann eine Expedition sein, ein Unglück,
@@ -35,8 +42,9 @@ das in der Oberfläche gekennzeichnet.
 ## Was dabei herauskommt
 
 - Ein **Film** mit Kapiteln, Sprecher und Untertiteln. Die Filmleiste lässt sich anklicken und
-  ziehen, Pfeiltasten springen. Man kann jederzeit die Kamera übernehmen und danach an derselben
-  Stelle weiterschauen.
+  ziehen, Pfeiltasten springen. Ein Umschalter wechselt jederzeit zwischen „Film“ und „Frei
+  erkunden“; danach läuft der Film an derselben Stelle weiter. Solange er läuft, ist die Kamera
+  gesperrt, ein versehentliches Scrollen wirft niemanden hinaus.
 - Eine **Vorstellung der Hauptfigur** gleich am Anfang: Modell im Studio, technische Daten,
   Maßlinien, Schnittansicht.
 - Ein **freier Modus** mit Zeitraffer, Zeitleiste, mehreren Kameras und Lagekarte.
@@ -80,6 +88,7 @@ für Claude.
 | `references/` | Details zu Recherche, Architektur, Film und Sprecher, Prüfung, dazu das ausgearbeitete Beispiel |
 | `scripts/bake-voice.mjs` | Erzeugt die Sprecherspur mit Piper, Satz für Satz, und schreibt die Cliplängen als JSON |
 | `scripts/check-phonemes.mjs` | Zeigt, was die Stimme tatsächlich spricht, und meldet Ausspracheprobleme |
+| `scripts/flicker-check.mjs` | Geht den Film Bild für Bild durch und meldet Flackern und aufblitzende Bildpunkte je Einstellung |
 | `scripts/example/` | Kleines Beispiel zum Ausprobieren der Skripte |
 
 Die Skripte lassen sich auch ohne den Skill nutzen:
@@ -99,10 +108,11 @@ MIT, siehe `LICENSE`.
 
 `interaktive-doku` is a Claude Code skill that turns a request like "build an interactive
 documentary about <historical event>" into a browser-based 3D documentary: researched and
-sourced, with a narrated film mode (chapters, scrubbable timeline, take over the camera and
-resume) and a free exploration mode. It encodes a phase workflow (research with source and
+sourced, with a narrated film mode (chapters, scrubbable timeline, an explicit switch to free
+exploration and back to the same moment) and a free exploration mode. It encodes a phase workflow (research with source and
 conflict tables, self-grilling sessions, plan, build, verification in a real browser, honest
 report) and lessons from a finished project. Narration is generated locally with Piper TTS; the
-bundled scripts bake the voice sentence by sentence with a pronunciation lexicon and check the
-phonemes before baking. Install by cloning into `~/.claude/skills/interaktive-doku`. Requires
+bundled scripts bake the voice sentence by sentence with a pronunciation lexicon, check the
+phonemes before baking and step through the film frame by frame to find flicker and flashing
+pixels. Install by cloning into `~/.claude/skills/interaktive-doku`. Requires
 Node, ffmpeg, uv and Chrome. MIT licence.

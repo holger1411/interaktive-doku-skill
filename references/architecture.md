@@ -8,8 +8,9 @@
 5. Models and other baked assets
 6. Free mode
 7. Performance budget
-8. Test hooks and deep links
-9. Honest presentation in the UI
+8. Stable pictures and sound
+9. Test hooks and deep links
+10. Honest presentation in the UI
 
 ## 1. Time model: state as a pure function of t
 
@@ -137,7 +138,37 @@ playback of the film.
 - Cull by view frustum; level of detail for distant actors; limit particle counts.
 - Memory, texture and shader counts must stay constant over a full film run (no leaks).
 
-## 8. Test hooks and deep links
+## 8. Stable pictures and sound
+
+These came up only when a viewer watched the finished film. All of them are cheap to avoid.
+
+- **Flicker on wall-clock time.** A flare or fire whose brightness is `sin(simTime · f)` strobes
+  in every shot that runs faster than real time. Use the real frame clock, and keep the
+  amplitude small (±5 % for a flare, ±12 % for a fire).
+- **Stable light selection.** A forward shader takes a handful of point lights. If they are
+  sorted by momentary brightness, flicker reorders them and lights pop in and out. Rank by
+  brightness without the flicker factor. Keep the shadow-casting light until another one is
+  clearly stronger (hysteresis), and let the glow on clouds follow the weighted centre of all
+  high lights instead of one of them.
+- **Clamp what is interpolated.** With multisampling, a varying is evaluated at the pixel
+  centre, which can lie outside a thin triangle; a baked occlusion value then leaves 0…1 and,
+  squared and multiplied, produces a pixel a hundred times too bright for one frame. Clamp such
+  values in the fragment shader. Clamp the base of every `pow` (`pow(1 − n·v, 5)` is undefined
+  when rounding makes the base negative) and cap the final radiance before emissive is added.
+- **Wide highlights from point lights.** Give speculars from point lights a minimum roughness
+  that grows with distance and a low cap. A narrow lobe on a detailed normal map glitters
+  differently in every frame, on water most of all.
+- **Particles near lights.** Snow or spray lit by a point light at full strength becomes a
+  field of sparks. Light particles weakly and cap their brightness.
+- **Redraw after a resize.** Changing the canvas size clears it. If adaptive resolution resizes
+  after the frame was drawn, the viewer sees one black frame; render again at once.
+- **Heavy sounds are low and long.** A gun or an explosion built from noise through a low-pass
+  that starts at several kilohertz cracks like a whip. Start the filter below 1 kHz (lower for
+  larger calibres), add two or three falling sine partials between 50 and 190 Hz and a rolling
+  tail of low noise for two to five seconds. Keep about a fifth of the energy between 120 and
+  400 Hz; laptop speakers reproduce almost nothing below that.
+
+## 9. Test hooks and deep links
 
 Make the app testable from a headless browser:
 
@@ -145,14 +176,17 @@ Make the app testable from a headless browser:
 - `window.ready = 1` after all assets are loaded.
 - A manual mode (`app.manual = true`) stops the animation loop; `app.step(dt)` advances one
   frame, so a test can render exact moments.
+- The film exposes `app.film.list` (each shot with `id`, start `at` and `dur`), `app.film.go(i)`,
+  `app.film.i` and `app.film.tau`. Tests, the flicker check and a trailer script address shots
+  by `id`, never by a fixed second: every added shot moves all later seconds.
 - URL parameters: `?film=<shot>` starts the film at a shot, `?free&t=HH:MM` opens free mode at a
   moment, `?fix` disables adaptive resolution.
 
-## 9. Honest presentation in the UI
+## 10. Honest presentation in the UI
 
 - Start screen: title, one-sentence summary naming the main source, "Watch film" and "Explore",
-  a note that it has sound and how long the film is, and that the viewer can jump, take the
-  camera and resume.
+  a note that it has sound and how long the film is, and that the viewer can jump, switch to
+  exploring at any time and resume.
 - Event texts show their source class.
 - The info dialog has these sections: basis (main source, how tracks were made, measured
   deviation), what is documented, what is added, where sources conflict (with what is shown),

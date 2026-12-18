@@ -42,9 +42,11 @@ export const SHOTS = [
 
 ## 2. Film structure and the protagonist introduction
 
-A structure that worked for a one-day event (32 shots, about 8½ minutes):
+A structure that worked for a one-day event (35 shots, about 9½ minutes):
 
-1. Setting, one or two map shots: place, date, situation, who is involved.
+1. Setting, two or three map shots: place, date, situation, who is involved, and **why the
+   protagonist acts at all** (the order, the pressure, what happened in the weeks before). The
+   first version of the example skipped this and started with the departure.
 2. **Protagonist introduction** in the studio view, within the first minute: four or five
    shots of 10–15 s, each with one theme (overview and main dimensions; main armament or main
    equipment, compared with the opponent; secondary features; protection or structure, with a
@@ -87,6 +89,17 @@ before a chapter start or the end). No fades while paused or dragging.
 
 ## 5. Take over the camera, resume the film
 
+The switch is a two-state control ("Film | Explore") at a fixed place that both modes share,
+for example top centre. It shows which mode is active. One key toggles it.
+
+While the film runs:
+- Camera input is rejected, not interpreted as "the viewer wants out". Pointer down, wheel and
+  movement keys on the canvas and on the map do nothing. Only the switch, its key and Esc leave
+  the film. A wheel event must still call `preventDefault`, or the page scrolls.
+- Keys that belong to free mode (map, camera modes, time-lapse) are ignored.
+- A rejected drag may flash the switch once, so the viewer learns where to go. Do not flash on
+  wheel events; a trackpad produces them constantly.
+
 Leaving the film:
 1. Remember `{ shot, tau: tau − 0.6 }` (a little earlier, so the viewer hears the sentence
    start again).
@@ -94,10 +107,15 @@ Leaving the film:
 3. Put the free camera where the viewer was looking: orbit the shot's actor at the current
    distance (clamped to a sensible range) and bearing. From the studio, go back to the scene and
    orbit the protagonist.
-4. The film button now says "Back to film (m:ss)".
+4. The "Film" side of the switch now says where it will resume ("Film · resume at m:ss").
 
 Back to film: jump to the remembered position and continue. Starting the film from the start
 screen clears it.
+
+Every action of free mode that used to end the film (jump to an event, change the rate, open the
+map) goes through one function that leaves the film first. The camera's input handlers call a
+different one that only asks "is the film running?" and returns. Mixing the two is how the
+accidental exit came about.
 
 ## 6. Camera inside a shot
 
@@ -129,8 +147,8 @@ Browsers block audio until the first user gesture: start the film from a button.
 
 ## 8. Writing the narration
 
-- One to three short sentences per shot, 7–15 s of speech. 32 shots had 92 sentences in the
-  example.
+- One to three short sentences per shot, 7–15 s of speech. 35 shots had about 115 sentences in
+  the example.
 - Say what the picture shows, then why it matters. Do not narrate what is obvious on screen.
 - **Every figure names its owner and unit.** Not "they weigh 330 kg ... 721 kg" but "her shells
   weigh 330 kg ... the shells of the Duke of York weigh 721 kg". Before baking, extract every

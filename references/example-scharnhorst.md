@@ -74,9 +74,11 @@ the info dialog states the brightening.
 
 ## Film
 
-- **32 shots, 8:26 minutes**, 10 chapters, 92 narrated sentences,
-  324 s of speech. Shot length = max(minimum, clip + 2.6 s).
-- Shots 1–2: map, setting and departure. Then, about half a minute in, **five studio shots**
+- **35 shots, 9:37 minutes**, 10 chapters, about 115 narrated sentences (the first two
+  versions had 32 shots and 8:26 minutes). Shot length = max(minimum, clip + 2.6 s).
+- Shots 1–3: map, setting, departure and the reason for the sortie (the other battleship
+  disabled, the promise to attack the convoy, the order despite the gale). Then, under a minute
+  in, **five studio shots**
   introducing the ship: overview with length and draught dimension lines; main guns compared
   with the opponent's (330 kg vs. 721 kg shells, each named); secondary guns, flak, torpedo
   tubes and radar; armour with a cutaway; boilers, turbines and propellers with the boiler room
@@ -116,9 +118,14 @@ selecting the ship shows the wreck on the sea floor.
 - Early full film runs fell into periods when other programs used 65–100 % of the GPU and
   dropped to 5–30 fps, while memory, textures and shaders stayed constant: check GPU load before
   blaming the code.
-- Full film run in real time on a free GPU at 1600 × 900: 508 s, all 32 shots at 60 fps, longest
-  frame 17 ms (83 ms once in the first shot), narration within 0.07 s of the film clock.
-- Audio was checked by playback position, not by listening.
+- Full film run in real time on a free GPU at 1600 × 900: 579 s, all 35 shots at 60 fps, longest
+  frame 17 ms (83 ms once in the first shot), narration within 0.08 s of the film clock.
+- Flicker check over the whole film at 1280 × 720, 30 steps per second: no shot with more than
+  11 outlier frames after the fixes (the flare shot had 179 before); the remaining outliers are
+  cuts and muzzle flashes. Shots that still show many single-frame pixels are map and studio
+  shots with thin bright lines moving under the camera, and the wreck with drifting particles.
+- Audio was checked by playback position, by phoneme dump, by a speech recogniser and by
+  spectrum, not by listening.
 - Asset sizes: models 22 MB, relief 1.4 MB, narration 4.3 MB, build about 30 MB.
 
 ## Corrections during the project, in order
@@ -132,3 +139,20 @@ selecting the ship shows the wreck on the sea floor.
 5. Crew figures on the German ship wore British-style flat helmets, because one shared figure
    part was used for every ship → shared small parts get a variant per side, and the stills of
    each actor are checked for details that belong to the other side.
+6. Improvement round with two other models as reviewers → three new shots (why the ship sailed,
+   what radar changed, the British admiral's words that evening), the disputed hit told with
+   both versions, radar and visibility circles, a distance line and a scale bar on the map,
+   missing anti-aircraft mounts and radar aerials on the British battleship. Two confident
+   reviewer claims (times in GMT, wrong camouflage) were checked and rejected.
+7. "The film jumps into interactive mode by itself" → any wheel or pointer event on the canvas
+   had ended the film. Now one switch, camera locked during the film.
+8. "The picture sometimes flickers" → flare brightness tied to simulation time in a time-lapse
+   shot, shadow light switching between flares. Found with the frame-by-frame flicker check.
+9. "Strange flashing reflections" → three causes at once: glitter of point-light highlights on
+   water, an occlusion value leaving its range at triangle edges and blooming into stars, snow
+   lit at full strength.
+10. "Gun sounds should be a dull rumble, less of a whip crack" → lower filter start, falling
+    sine partials, a rolling low tail; checked by spectrum.
+11. Trailer re-rendered: the script had clicked fixed screen positions and jumped to fixed
+    seconds, and both had moved. Shots are now addressed by id, buttons by their position read
+    from the page.

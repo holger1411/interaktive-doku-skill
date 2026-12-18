@@ -8,10 +8,12 @@ info dialog.
 1. History check script
 2. Plausibility checks
 3. Stills of every shot
-4. Browser test with real input
-5. Full film run: frame rate, audio sync, memory
-6. Production build
-7. Report template
+4. Flicker and flash check
+5. Sound check without loudspeakers
+6. Browser test with real input
+7. Full film run: frame rate, audio sync, memory
+8. Production build
+9. Report template
 
 ## 1. History check script
 
@@ -51,21 +53,63 @@ its middle in a headless browser and look at each one (this is grill session 3).
 in frame, legible brightness, labels in the studio shots not overlapping, nothing obviously
 artificial. Repeat after fixes.
 
-## 4. Browser test with real input
+## 4. Flicker and flash check
+
+Stills cannot show flicker. A viewer of the example reported that the picture "sometimes
+flickers" and showed "strange flashing reflections"; every still had looked fine. Step through
+the film frame by frame and measure:
+
+```
+node tools/flicker-check.mjs --url http://localhost:5173/?fix --start "app.ui.begin('film')" --map out/
+```
+
+Per shot it prints the number of frames whose brightness differs from both neighbours, the mean
+frame-to-frame change, and the number of pixels that are bright for exactly one frame. Then
+look at the maps for the shots with the highest numbers. In the example:
+
+| What the map showed | Cause | Fix |
+|---|---|---|
+| The whole frame pulsing in the flare shot (179 of 385 frames were outliers) | Flare brightness ran on simulation time in a time-lapse shot, and the shadow light switched between flares | Wall-clock flicker with ±5 %, shadow light with hysteresis: 2 outliers |
+| A glittering patch on the water under every fire and flare | Narrow specular lobe of point lights on a detailed normal map | Minimum roughness growing with distance, low cap |
+| White stars jumping across a ship | A baked occlusion value extrapolated outside 0…1 at the edges of thin triangles, blown up by bloom | Clamp in the fragment shader: about 300 strong flashes in 90 frames became 0 |
+| Sparks all over the sky near a fire | Snow lit by point lights at full strength | Weaker light on particles, brightness cap |
+| Dotted trails along coastlines on the map and along edges in the studio | Thin bright lines moving with the camera | Nothing; harmless |
+
+Find the cause by switching terms off, not by guessing: add a temporary debug switch to the
+shader (ambient off, reflection off, point lights off, emissive off, final clamp on), count
+strong flashes for each, and remove the switch afterwards. In the example three plausible
+guesses were wrong before the count pointed at the one factor all remaining terms shared.
+The counts vary a little from run to run, so compare orders of magnitude.
+
+## 5. Sound check without loudspeakers
+
+You cannot hear the result, but you can measure it. Render each effect sound alone in an
+`OfflineAudioContext`, take the spectrum and print the share of energy below 120 Hz, from 120
+to 400 Hz, from 400 to 1500 Hz and above, the spectral centroid, the peak and the time until
+90 % of the energy has passed. The viewer of the example asked for "a dull rumble, less of a
+high whip crack, especially for the big guns". Before: centroid 269 Hz, 14 % of the energy above
+400 Hz, over after 0.4 s. After: centroid 87 Hz, nothing above 400 Hz, 22 % between 120 and
+400 Hz so that small speakers still carry it, 1.7 s long. Say in the report that this was
+measured, not heard.
+
+## 6. Browser test with real input
 
 Drive the production build in headless Chrome (Playwright, Puppeteer or the DevTools
 protocol) with real clicks and key presses, not by calling functions:
 
 - start screen: both buttons; loading bar reaches the end; `window.ready` becomes 1;
-- film: play/pause, click and drag on the timeline, ← / →, Shift + ← / →, take the camera (F),
-  move it, back to film (F) resumes at the same shot and offset, Esc;
+- film: play/pause, click and drag on the timeline, ← / →, Shift + ← / →;
+- the film must survive stray input: wheel, drag on the picture, drag on a map shot, movement
+  keys and free-mode keys leave `film.on` true;
+- the switch: click "Explore", move the camera, click "Film": same shot, same offset; the
+  same with its key and with Esc;
 - free mode: every time-lapse step, the timeline, every camera mode, map, labels, sound, hide UI,
   help and info dialogs;
 - deep links `?film=…`, `?free&t=…`;
 - window widths 1440, 1280, 820 and 390 px: nothing overlaps, controls reachable;
 - the browser console has no errors or warnings from your code during all of this.
 
-## 5. Full film run: frame rate, audio sync, memory
+## 7. Full film run: frame rate, audio sync, memory
 
 Play the whole film once in real time, in a browser using the real GPU, and sample every second:
 
@@ -83,13 +127,13 @@ Measure honestly:
   GPU. Do not close other people's programs to get a better number; report the condition.
 - Turn off adaptive resolution (`?fix`) when you want comparable numbers.
 
-## 6. Production build
+## 8. Production build
 
 `npm run build`, then serve `dist/` with a static server (`npm run preview`) and repeat the
 browser test there. Paths must be relative (Vite `base: './'`) so the build works from any
 folder or host. Check the build size and the loading time on a throttled connection.
 
-## 7. Report template
+## 9. Report template
 
 Write the final report in the user's language. Keep it short and concrete.
 
@@ -103,6 +147,9 @@ Write the final report in the user's language. Keep it short and concrete.
 - Browser test: <what was clicked>, widths <...>, console clean.
 - Full film run: <fps min/median> at <resolution>, GPU condition <...>; audio drift max <...> s;
   memory flat.
+- Flicker check: <shots flagged>, worst shot <id> with <n> outlier frames; flashes explained
+  as <...>.
+- Sound: measured by spectrum, <centroid, shares>; not listened to.
 - Production build tested: yes/no.
 
 ## Interpolated or estimated
